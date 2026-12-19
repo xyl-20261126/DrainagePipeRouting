@@ -66,32 +66,12 @@ public sealed class SteinerRoutingSolver
 
         const double Inf = double.PositiveInfinity;
 
-        // 立管处约束：最多 2 个支管；若 2 个，两支管必须平行（共线反向）。
-        // 解法：DP 内部不让路径在立管处“穿过/任意合并”，而是对每个子集记录“从立管相邻节点 v 沿方向 h 进入立管”的单支到达代价 arrCost[mask][h]，
-        // 最终解 = 1 个支管到达，或 2 个方向相反（DiffUnits==4）的支管到达两个互补子集。
-        var arrCost = new double[maskCount][];
-        var arrPrevState = new int[maskCount][];
-        var arrEdge = new int[maskCount][];
-        for (int m = 1; m < maskCount; m++)
+        // 回溯给定 mask 的最优树（覆盖该子集并连到立管）
+        RouteNetwork? BuildNetwork(int targetMask, int startState, out bool ok)
         {
-            arrCost[m] = Enumerable.Repeat(Inf, 8).ToArray();
-            arrPrevState[m] = Enumerable.Repeat(-1, 8).ToArray();
-            arrEdge[m] = Enumerable.Repeat(-1, 8).ToArray();
-        }
-        var stackIncident = new List<(int V, int H, int Edge)>();
-        foreach (var e in _g.Edges)
-        {
-            int other;
-            if (e.NodeA == stack) other = e.NodeB;
-            else if (e.NodeB == stack) other = e.NodeA;
-            else continue;
-            int h = HeadingUtil.HeadingOf(_g.Nodes[stack] - _g.Nodes[other], _p.AngleToleranceDeg);
-            if (h >= 0 && _g.NeighborEdge[other][h] == e.Id)
-                stackIncident.Add((other, h, e.Id));
-        }
-
-        bool CollectTree(int targetMask, int startState, HashSet<int> edgeSet, HashSet<int> nodeSet)
-        {
+            ok = true;
+            var edgeSet = new HashSet<int>();
+            var nodeSet = new HashSet<int>();
             var stackRec = new Stack<(int Mask, int State)>();
             stackRec.Push((targetMask, startState));
             var visited = new HashSet<(int, int)>();
@@ -123,25 +103,11 @@ public sealed class SteinerRoutingSolver
                 }
                 else
                 {
-                    return false;
+                    ok = false;
+                    return null;
                 }
             }
-            return true;
-        }
 
-        RouteNetwork? BuildNetworkFromLegs(List<(int Mask, int PrevState, int Edge)> legs, int unionMask)
-        {
-            var edgeSet = new HashSet<int>();
-            var nodeSet = new HashSet<int>();
-            foreach (var leg in legs)
-            {
-                if (!CollectTree(leg.Mask, leg.PrevState, edgeSet, nodeSet)) return null;
-                edgeSet.Add(leg.Edge);
-                var ge = _g.Edges[leg.Edge];
-                nodeSet.Add(ge.NodeA);
-                nodeSet.Add(ge.NodeB);
-            }
-            nodeSet.Add(stack);
             var net = new RouteNetwork();
             var map = new Dictionary<int, int>();
             var netToGraph = new Dictionary<int, int>();
@@ -162,7 +128,7 @@ public sealed class SteinerRoutingSolver
                 net.StackNodeIndex = stackNet;
             for (int i = 0; i < k; i++)
             {
-                if ((unionMask & (1 << i)) == 0) continue;
+                if ((targetMask & (1 << i)) == 0) continue;
                 int gn = _g.DrainNodes[i];
                 if (map.TryGetValue(gn, out int nn))
                 {
@@ -171,51 +137,6 @@ public sealed class SteinerRoutingSolver
                 }
             }
             return net;
-        }
-
-        (List<(int Mask, int PrevState, int Edge)>? Legs, double Cost) BestRootLegs(int mask)
-        {
-            double best = Inf;
-            List<(int Mask, int PrevState, int Edge)>? bestLegs = null;
-            for (int h = 0; h < 8; h++)
-            {
-                double c = arrCost[mask][h];
-                if (c < best)
-                {
-                    best = c;
-                    bestLegs = new List<(int, int, int)> { (mask, arrPrevState[mask][h], arrEdge[mask][h]) };
-                }
-            }
-            if ((mask & (mask - 1)) != 0)
-            {
-                for (int sub = (mask - 1) & mask; sub > 0; sub = (sub - 1) & mask)
-                {
-                    int other = mask ^ sub;
-                    if (other == 0 || sub > other) continue;
-                    for (int h1 = 0; h1 < 8; h1++)
-                    {
-                        double c1 = arrCost[sub][h1];
-                        if (double.IsPositiveInfinity(c1)) continue;
-                        for (int h2 = 0; h2 < 8; h2++)
-                        {
-                            double c2 = arrCost[other][h2];
-                            if (double.IsPositiveInfinity(c2)) continue;
-                            if (HeadingUtil.DiffUnits(h1, h2) != 4) continue; // 两支管必须共线反向（平行）
-                            double cand = c1 + c2;
-                            if (cand < best - 1e-12)
-                            {
-                                best = cand;
-                                bestLegs = new List<(int, int, int)>
-                                {
-                                    (sub, arrPrevState[sub][h1], arrEdge[sub][h1]),
-                                    (other, arrPrevState[other][h2], arrEdge[other][h2]),
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-            return (bestLegs, best);
         }
 
         for (int mask = 1; mask < maskCount; mask++)
@@ -324,35 +245,19 @@ public sealed class SteinerRoutingSolver
             predData[mask] = pData;
             predEdge[mask] = pEdge;
 
-            // 计算该子集“单支进入立管”的到达代价（按进入方向 h 分组）
-            {
-                var ac = arrCost[mask];
-                var ap = arrPrevState[mask];
-                var ae = arrEdge[mask];
-                PipeDiameter md = maskDia[mask];
-                foreach (var (v, h, eid) in stackIncident)
-                {
-                    double dv = dist[v * 8 + h];
-                    if (double.IsPositiveInfinity(dv)) continue;
-                    var edge = _g.Edges[eid];
-                    double ec = edge.BaseCost + FlowCosts.BackCost(_g.Nodes[v], _g.Nodes[stack], edge.LengthMm, _g.Nodes[stack], md, _p);
-                    double cand = dv + ec;
-                    if (cand < ac[h] - 1e-12)
-                    {
-                        ac[h] = cand;
-                        ap[h] = v * 8 + h;
-                        ae[h] = eid;
-                    }
-                }
-            }
-
             if (_recordMaskTrace)
             {
-                var (legs, mBest) = BestRootLegs(mask);
-                if (legs != null && !double.IsPositiveInfinity(mBest))
+                int mBestState = -1;
+                double mBest = Inf;
+                for (int h = 0; h < 8; h++)
                 {
-                    var net = BuildNetworkFromLegs(legs, mask);
-                    if (net != null)
+                    int st = stack * 8 + h;
+                    if (dist[st] < mBest) { mBest = dist[st]; mBestState = st; }
+                }
+                if (mBestState >= 0 && !double.IsPositiveInfinity(mBest))
+                {
+                    var net = BuildNetwork(mask, mBestState, out bool ok);
+                    if (ok && net != null)
                     {
                         var costField = new double[nodeCount];
                         for (int v = 0; v < nodeCount; v++)
@@ -382,14 +287,24 @@ public sealed class SteinerRoutingSolver
         }
 
         int full = maskCount - 1;
-        var (fullLegs, bestCost) = BestRootLegs(full);
-        if (fullLegs == null || double.IsPositiveInfinity(bestCost))
+        int bestState = -1;
+        double bestCost = Inf;
+        for (int h = 0; h < 8; h++)
         {
-            solution.Error = "候选图上未找到连通的可行管网（立管处最多2个支管且两支管需平行）";
+            int st = stack * 8 + h;
+            if (dists[full][st] < bestCost)
+            {
+                bestCost = dists[full][st];
+                bestState = st;
+            }
+        }
+        if (bestState < 0 || double.IsPositiveInfinity(bestCost))
+        {
+            solution.Error = "候选图上未找到连通的可行管网";
             return solution;
         }
-        var fullNet = BuildNetworkFromLegs(fullLegs, full);
-        if (fullNet == null)
+        var fullNet = BuildNetwork(full, bestState, out bool fullOk);
+        if (!fullOk || fullNet == null)
         {
             solution.Error = "回溯失败：遇到未定义前驱状态";
             return solution;
@@ -423,7 +338,6 @@ public sealed class SteinerRoutingSolver
         var treeParentHeading = Enumerable.Repeat(-1, nodeCount).ToArray();
         var connected = new bool[k];
         int connectedCount = 0;
-        var stackArrivalHeadings = new List<int>();
         double cumulativeCost = 0;
 
         void RecalcOrientation()
@@ -549,9 +463,7 @@ public sealed class SteinerRoutingSolver
                 {
                     if (u == stack)
                     {
-                        bool stackOk = stackArrivalHeadings.Count < 2 &&
-                                       (stackArrivalHeadings.Count == 0 || HeadingUtil.DiffUnits(h, stackArrivalHeadings[0]) == 4);
-                        if (stackOk && nd < bestJoin - 1e-12) { bestJoin = nd; bestPrevState = st; bestJoinEdge = ei; bestJoinNode = u; }
+                        if (nd < bestJoin - 1e-12) { bestJoin = nd; bestPrevState = st; bestJoinEdge = ei; bestJoinNode = u; }
                     }
                     else
                     {
@@ -633,7 +545,6 @@ public sealed class SteinerRoutingSolver
                 MarkConnected(pn, ref connectedCount);
             }
             cumulativeCost += bestJoin;
-            if (bestJoinNode == stack) stackArrivalHeadings.Add(bestPrevState & 7);
             RecalcOrientation();
 
             if (_recordMaskTrace)

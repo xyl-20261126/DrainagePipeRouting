@@ -142,6 +142,124 @@ public static class RoutingGraphBuilder
             AddToLine(l2, id);
         }
 
+        void RegisterExactLines(int id, PointD pt)
+        {
+            foreach (var l in xLines)
+                if (Math.Abs(l.Value - pt.X) <= 2e-4) AddToLine(l, id);
+            foreach (var l in yLines)
+                if (Math.Abs(l.Value - pt.Y) <= 2e-4) AddToLine(l, id);
+            foreach (var l in d45Lines)
+                if (Math.Abs(l.Value - (pt.Y - pt.X)) <= 2e-4) AddToLine(l, id);
+            foreach (var l in d135Lines)
+                if (Math.Abs(l.Value - (pt.Y + pt.X)) <= 2e-4) AddToLine(l, id);
+        }
+
+        // 墙退出偏移锚点：穿过墙体的候选直线在出墙 50mm 处补充节点，
+        // 允许在此按 45°/135° 斜接，避免候选图只能给出绕行折返的近似线形。
+        var exitOffsets = new[] { p.WallExitStraightMm }
+            .Where(d => d > 1e-6)
+            .Distinct()
+            .ToArray();
+        var anchors = new Dictionary<int, int>();
+        void AddAnchor(PointD pt, bool fromVerticalLine)
+        {
+            if (!IsCandidatePoint(pt)) return;
+            int id = AddNode(pt);
+            RegisterExactLines(id, pt);
+            anchors.TryGetValue(id, out int mask);
+            anchors[id] = mask | (fromVerticalLine ? 1 : 2);
+        }
+        if (exitOffsets.Length > 0)
+        {
+            foreach (var w in scenario.Walls)
+            {
+                var verts = w.Polygon.Vertices;
+                if (verts.Count == 0) continue;
+                double minX = verts.Min(v => v.X), maxX = verts.Max(v => v.X);
+                double minY = verts.Min(v => v.Y), maxY = verts.Max(v => v.Y);
+                foreach (var x in xs)
+                {
+                    if (x <= minX + 1e-4 || x >= maxX - 1e-4) continue;
+                    foreach (var d in exitOffsets)
+                    {
+                        AddAnchor(new PointD(x, minY - d), true);
+                        AddAnchor(new PointD(x, maxY + d), true);
+                    }
+                }
+                foreach (var y in ys)
+                {
+                    if (y <= minY + 1e-4 || y >= maxY - 1e-4) continue;
+                    foreach (var d in exitOffsets)
+                    {
+                        AddAnchor(new PointD(minX - d, y), false);
+                        AddAnchor(new PointD(maxX + d, y), false);
+                    }
+                }
+            }
+        }
+
+        // 从锚点沿四个斜方向投射射线到与锚点所在直线平行的正交线族，生成斜接补充节点与边
+        var rayLines = new List<List<int>>();
+        const double maxRayMm = 1200.0;
+        const double maxRayT = maxRayMm / 1.4142135623730951;
+        if (anchors.Count > 0)
+        {
+            int[][] diagDirs =
+            {
+                new[] { 1, 1 }, new[] { 1, -1 }, new[] { -1, 1 }, new[] { -1, -1 }
+            };
+            foreach (var kv in anchors)
+            {
+                int aId = kv.Key;
+                int mask = kv.Value;
+                var pa = graph.Nodes[aId];
+                foreach (var dir in diagDirs)
+                {
+                    double dx = dir[0], dy = dir[1];
+                    var hits = new List<(double T, int Id)> { (0, aId) };
+                    void TryRayPoint(double t, double px, double py)
+                    {
+                        if (t <= 1e-4 || t > maxRayT) return;
+                        var pt = new PointD(px, py);
+                        if (!IsCandidatePoint(pt)) return;
+                        int id = AddNode(pt);
+                        RegisterExactLines(id, pt);
+                        hits.Add((t, id));
+                    }
+                    if ((mask & 1) != 0)
+                    {
+                        foreach (var x in xs)
+                        {
+                            double t = (x - pa.X) / dx;
+                            if (t <= 1e-4 || t > maxRayT) continue;
+                            TryRayPoint(t, x, pa.Y + dy * t);
+                        }
+                    }
+                    if ((mask & 2) != 0)
+                    {
+                        foreach (var y in ys)
+                        {
+                            double t = (y - pa.Y) / dy;
+                            if (t <= 1e-4 || t > maxRayT) continue;
+                            TryRayPoint(t, pa.X + dx * t, y);
+                        }
+                    }
+                    hits.Sort((u, v) => u.T.CompareTo(v.T));
+                    var ids = new List<int>();
+                    foreach (var (_, id) in hits)
+                    {
+                        if (ids.Count > 0)
+                        {
+                            if (ids[^1] == id) continue;
+                            if (PointD.Dist(graph.Nodes[ids[^1]], graph.Nodes[id]) <= 1.0) continue;
+                        }
+                        ids.Add(id);
+                    }
+                    if (ids.Count >= 2) rayLines.Add(ids);
+                }
+            }
+        }
+
         var hugCalc = new HugCalculator(scenario);
         log?.Invoke($"候选图：关键点 {cps.Count}，线族 X={xs.Count} Y={ys.Count} D45={c45.Count} D135={c135.Count}，候选节点 {graph.Nodes.Count}");
 
@@ -152,44 +270,49 @@ public static class RoutingGraphBuilder
             neighbor[i] = new[] { -1, -1, -1, -1, -1, -1, -1, -1 };
         }
 
+        void ConnectPair(int a, int b)
+        {
+            var pa = graph.Nodes[a];
+            var pb = graph.Nodes[b];
+            double len = PointD.Dist(pa, pb);
+            if (len < 1e-3) return;
+            var ana = SegmentAnalyzer.Analyze(scenario, p, pa, pb);
+            if (!ana.Valid) return;
+            int h = HeadingUtil.HeadingOf(pb - pa, p.AngleToleranceDeg);
+            if (h < 0) return;
+            if (neighbor[a][h] != -1 || neighbor[b][(h + 4) % 8] != -1) return;
+            double baseCost = p.Cp * (len / 1000.0) + ana.CrossingCost + hugCalc.Cost(pa, pb, p);
+            var e = new GraphEdge
+            {
+                Id = graph.Edges.Count,
+                NodeA = a,
+                NodeB = b,
+                HeadingAB = h,
+                LengthMm = len,
+                BaseCost = baseCost,
+                Crossings = ana.Crossings,
+            };
+            graph.Edges.Add(e);
+            neighbor[a][h] = e.Id;
+            neighbor[b][(h + 4) % 8] = e.Id;
+        }
+
         void ConnectLine(LineData line, Func<PointD, double> key)
         {
             var ids = line.Nodes.Distinct().ToList();
             if (ids.Count < 2) return;
             ids.Sort((a, b) => key(graph.Nodes[a]).CompareTo(key(graph.Nodes[b])));
             for (int i = 0; i + 1 < ids.Count; i++)
-            {
-                int a = ids[i], b = ids[i + 1];
-                var pa = graph.Nodes[a];
-                var pb = graph.Nodes[b];
-                double len = PointD.Dist(pa, pb);
-                if (len < 1e-3) continue;
-                var ana = SegmentAnalyzer.Analyze(scenario, p, pa, pb);
-                if (!ana.Valid) continue;
-                int h = HeadingUtil.HeadingOf(pb - pa, p.AngleToleranceDeg);
-                if (h < 0) continue;
-                if (neighbor[a][h] != -1 || neighbor[b][(h + 4) % 8] != -1) continue;
-                double baseCost = p.Cp * (len / 1000.0) + ana.CrossingCost + hugCalc.Cost(pa, pb, p);
-                var e = new GraphEdge
-                {
-                    Id = graph.Edges.Count,
-                    NodeA = a,
-                    NodeB = b,
-                    HeadingAB = h,
-                    LengthMm = len,
-                    BaseCost = baseCost,
-                    Crossings = ana.Crossings,
-                };
-                graph.Edges.Add(e);
-                neighbor[a][h] = e.Id;
-                neighbor[b][(h + 4) % 8] = e.Id;
-            }
+                ConnectPair(ids[i], ids[i + 1]);
         }
 
         foreach (var l in xLines) ConnectLine(l, pt => pt.Y);
         foreach (var l in yLines) ConnectLine(l, pt => pt.X);
         foreach (var l in d45Lines) ConnectLine(l, pt => pt.X);
         foreach (var l in d135Lines) ConnectLine(l, pt => pt.X);
+        foreach (var ids in rayLines)
+            for (int i = 0; i + 1 < ids.Count; i++)
+                ConnectPair(ids[i], ids[i + 1]);
 
         graph.NeighborEdge = neighbor;
 

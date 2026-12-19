@@ -108,23 +108,6 @@ public static class CostEvaluator
             children[parentNode[v]].Add((v, parentEdge[v]));
         }
 
-        // 立管处限制：最多 2 个支管；若为 2 个，两支管方向必须平行（共线反向）
-        {
-            var rootChildren = children[root];
-            if (rootChildren.Count > 2)
-            {
-                res.Violations.Add($"立管处支管数量为 {rootChildren.Count}，最多允许 2 个");
-            }
-            else if (rootChildren.Count == 2 && res.TreeValid)
-            {
-                var sp = net.Nodes[root].Position;
-                int h1 = HeadingUtil.HeadingOf(net.Nodes[rootChildren[0].Child].Position - sp, p.AngleToleranceDeg);
-                int h2 = HeadingUtil.HeadingOf(net.Nodes[rootChildren[1].Child].Position - sp, p.AngleToleranceDeg);
-                if (h1 < 0 || h2 < 0 || HeadingUtil.DiffUnits(h1, h2) != 4)
-                    res.Violations.Add($"立管处 2 个支管方向不平行（夹角 {HeadingUtil.DiffUnits(Math.Max(h1, 0), Math.Max(h2, 0)) * 45}°）");
-            }
-        }
-
         // 排水点归属
         var drainBitsAtNode = new ulong[n];
         int connectedDrains = 0;
@@ -337,8 +320,6 @@ public static class CostEvaluator
         for (int a = 0; a < n; a++)
         {
             if (a == root || parentNode[a] < 0 || !IsRealNode(a)) continue;
-            // 分支起始的排水点（叶子源）：首段直管不考虑管件最短距离限制
-            if (net.DrainNodeIndices.Contains(a) && children[a].Count == 0) continue;
             double acc = 0;
             int cur = a;
             int guard = 0;
@@ -356,7 +337,16 @@ public static class CostEvaluator
             if (diam != null)
             {
                 double required = InstallationLengthRules.RequiredStraightMm(diam.Value);
-                if (acc + 1e-6 < required)
+                // 分支起始排水点（叶子源）豁免：仅当该排水点流入的第一个管件处自身发生转向（如 45° 斜接并管）时豁免；
+                // 若排水管在首个管件处直通（弯头由其它支管产生，如排水点直连干管/立管）则仍需满足安装长度。
+                bool exemptLeafTurn = false;
+                if (net.DrainNodeIndices.Contains(a) && children[a].Count == 0 && b != root && parentNode[b] >= 0)
+                {
+                    int hIn = HeadingUtil.HeadingOf(net.Nodes[b].Position - net.Nodes[a].Position, p.AngleToleranceDeg);
+                    int hOut = HeadingUtil.HeadingOf(net.Nodes[parentNode[b]].Position - net.Nodes[b].Position, p.AngleToleranceDeg);
+                    if (hIn >= 0 && hOut >= 0 && HeadingUtil.DiffUnits(hIn, hOut) != 0) exemptLeafTurn = true;
+                }
+                if (!exemptLeafTurn && acc + 1e-6 < required)
                 {
                     var pa = net.Nodes[a].Position;
                     res.Violations.Add($"安装长度不足: 节点{a}{pa} 前方直管段 {acc:F1}mm < {required:F0}mm ({diam.Value})");

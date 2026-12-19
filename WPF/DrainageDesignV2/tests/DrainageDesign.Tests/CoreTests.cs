@@ -602,45 +602,32 @@ public class HeuristicSolverTests
     }
 }
 
-public class StackBranchRuleTests
+
+public class LeafDrainStraightStubTests
 {
-    private static EvaluationResult EvalBranches(params (double X, double Y)[] ends)
+    [Fact]
+    public void Evaluator_LeafDrainStraightThroughShortStub_StillViolation()
     {
-        var s = new Scenario { HasStack = true, StackCenter = new PointD(0, 0), StackRadius = 25 };
-        s.Rooms.Add(Polygon.Rectangle(-2000, -2000, 2000, 2000));
+        var s = new Scenario { HasStack = true, StackCenter = new PointD(500, 0), StackRadius = 25 };
+        s.Rooms.Add(Polygon.Rectangle(-1000, -1000, 2000, 2000));
+        s.Drains.Add(new DrainPoint { Index = 0, Position = new PointD(0, 0), Kind = DrainKind.FloorDrain, SymbolRadius = 47, FixtureType = "地漏" });
+        s.Drains.Add(new DrainPoint { Index = 1, Position = new PointD(30, 300), Kind = DrainKind.FloorDrain, SymbolRadius = 47, FixtureType = "地漏" });
+
         var net = new RouteNetwork();
-        int st = net.AddNode(new PointD(0, 0));
+        int d0 = net.AddNode(new PointD(0, 0));
+        int d1 = net.AddNode(new PointD(30, 300));
+        int b = net.AddNode(new PointD(30, 0));
+        int st = net.AddNode(new PointD(500, 0));
+        net.AddEdge(d0, b);   // D0 直通 B，30mm < 120mm：B 处弯头由 D1 产生，D0 自身不转向 → 不豁免
+        net.AddEdge(d1, b);
+        net.AddEdge(b, st);
         net.StackNodeIndex = st;
-        for (int i = 0; i < ends.Length; i++)
-        {
-            s.Drains.Add(new DrainPoint { Index = i, Position = new PointD(ends[i].X, ends[i].Y), Kind = DrainKind.FloorDrain, SymbolRadius = 47, FixtureType = "地漏" });
-            int dn = net.AddNode(new PointD(ends[i].X, ends[i].Y));
-            net.AddEdge(dn, st);
-            net.DrainToNode[i] = dn;
-            net.DrainNodeIndices.Add(dn);
-        }
-        return CostEvaluator.Evaluate(s, net, new CostParameters());
-    }
+        net.DrainToNode[0] = d0;
+        net.DrainToNode[1] = d1;
+        net.DrainNodeIndices.Add(d0);
+        net.DrainNodeIndices.Add(d1);
 
-    [Fact]
-    public void Stack_TwoParallelOppositeBranches_Allowed()
-    {
-        var eval = EvalBranches((-400, 0), (400, 0));
-        Assert.DoesNotContain(eval.Violations, v => v.Contains("立管"));
-        Assert.True(eval.IsFeasible, string.Join("; ", eval.Violations));
-    }
-
-    [Fact]
-    public void Stack_TwoNonParallelBranches_Violation()
-    {
-        var eval = EvalBranches((-400, 0), (0, 400));
-        Assert.Contains(eval.Violations, v => v.Contains("立管处 2 个支管方向不平行"));
-    }
-
-    [Fact]
-    public void Stack_ThreeBranches_Violation()
-    {
-        var eval = EvalBranches((-400, 0), (400, 0), (0, 400));
-        Assert.Contains(eval.Violations, v => v.Contains("立管处支管数量为 3"));
+        var eval = CostEvaluator.Evaluate(s, net, new CostParameters());
+        Assert.Contains(eval.Violations, v => v.Contains("安装长度不足") && v.Contains("30.0mm"));
     }
 }

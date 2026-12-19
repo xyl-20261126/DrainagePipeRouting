@@ -46,14 +46,13 @@ public static class RouterPipeline
         for (int v = 0; v < graph.Nodes.Count; v++)
         {
             if (protectedNodes.Contains(v)) continue;
-            if (PointD.Dist(graph.Nodes[v], stackPos) < 180.0 - 1e-6)
+            if (PointD.Dist(graph.Nodes[v], stackPos) < 120.0 - 1e-6)
                 preRemove.Add(v);
         }
         var baseGraph = preRemove.Count > 0 ? graph.Contract(preRemove) : graph;
         if (preRemove.Count > 0)
             log?.Invoke($"  预收缩：{preRemove.Count} 个靠近立管的节点不再作管件（可直线穿过）");
 
-        int effectiveBeam = scenario.Drains.Count > 7 ? Math.Min(beamWidth, 2) : beamWidth;
         var beam = new List<State> { new() { Graph = baseGraph, Removed = new HashSet<int>(), LastJ = 0 } };
         RoutingSolution? bestSol = null;
         EvaluationResult? bestEval = null;
@@ -161,7 +160,7 @@ public static class RouterPipeline
                 break;
             }
             if (nextStates.Count == 0) break;
-            beam = nextStates.Values.OrderBy(s => s.LastJ).Take(effectiveBeam).ToList();
+            beam = nextStates.Values.OrderBy(s => s.LastJ).Take(beamWidth).ToList();
         }
 
         if (bestSol == null || bestEval == null)
