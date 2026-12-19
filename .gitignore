@@ -1,0 +1,26 @@
+# 构建产物
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# DWG→DXF 转换缓存（运行时自动生成）
+WPF/DrainageDesignV2/artifacts/dxf/
+
+# 图纸备份文件
+WPF/真实排水路由参考/*.bak
+
+# 内部文档与旧版原型（不公开）
+/AEC*.md
+/*.docx
+/WPF/_req.txt
+/WPF/_tech.txt
+/WPF/*.docx
+/WPF/DrainageDesign/
+
+# 其他
+*.tmp
+Thumbs.db
+.DS_Store

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DrainageDesign.Core/DrainageDesign.Core.csproj" />
+    <Project Path="src/DrainageDesign.Cli/DrainageDesign.Cli.csproj" />
+    <Project Path="src/DrainageDesign.Wpf/DrainageDesign.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DrainageDesign.Tests/DrainageDesign.Tests.csproj" />
+  </Folder>
+</Solution>

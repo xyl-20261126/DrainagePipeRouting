@@ -1,0 +1,21 @@
+{
+  "Cp": 1.0,
+  "Cf": 0.5,
+  "W45": 0.15,
+  "W90": 0.60,
+  "TurnMultDn50": 1.0,
+  "TurnMultDn75": 1.8,
+  "TurnMultDn100": 3.5,
+  "CEdge": 8.0,
+  "HugClearanceMm": 250.0,
+  "CBack": 10.0,
+  "KWall": 2.0,
+  "KShaft": 0.2,
+  "KShear": 10.0,
+  "WallClearanceMm": 100.0,
+  "WallClearanceTolMm": 0.5,
+  "WallExitStraightMm": 50.0,
+  "WallExitTolMm": 0.5,
+  "ChordToleranceMm": 0.5,
+  "AngleToleranceDeg": 0.5
+}

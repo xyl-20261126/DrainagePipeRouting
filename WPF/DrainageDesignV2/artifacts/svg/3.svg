@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="860" viewBox="0 0 1180 860" style="background:#ffffff;font-family:'Microsoft YaHei',SimSun,sans-serif">
+<text x="20" y="22" font-size="16" font-weight="bold" fill="#111827">3  参考(蓝) vs 算法(红)</text>
+<polygon points="383.27,722.08 796.73,722.08 796.73,92.92 383.27,92.92" fill="#f8fafc" stroke="#111827" stroke-width="2.2" stroke-dasharray="2 2"/>
+<polygon points="717.63,261.89 760.77,261.89 760.77,128.87 717.63,128.87" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="6 6"/>
+<text x="739.20" y="199.38" font-size="11" text-anchor="middle" fill="#14532d">管井</text>
+<polygon points="410.24,281.67 697.86,281.67 697.86,137.86 410.24,137.86" fill="rgba(220,252,231,0.75)" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="554.05" y="213.76" font-size="11" text-anchor="middle" fill="#14532d">浴缸</text>
+<polygon points="760.77,378.69 622.36,378.69 622.36,312.17 760.77,312.17" fill="rgba(220,252,231,0.75)" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="691.56" y="349.43" font-size="11" text-anchor="middle" fill="#14532d">大便器</text>
+<polygon points="760.77,695.12 670.89,695.12 670.89,533.33 760.77,533.33" fill="rgba(220,252,231,0.75)" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="715.83" y="618.23" font-size="11" text-anchor="middle" fill="#14532d">台盆</text>
+<polygon points="706.85,128.87 383.27,128.87 383.27,92.92 706.85,92.92" fill="#374151" stroke="#111827" stroke-width="0.8" stroke-dasharray="2 2"/>
+<polygon points="383.27,128.87 401.25,128.87 401.25,722.08 383.27,722.08" fill="#374151" stroke="#111827" stroke-width="0.8" stroke-dasharray="2 2"/>
+<polygon points="401.25,722.08 760.77,722.08 760.77,704.11 401.25,704.11" fill="#374151" stroke="#111827" stroke-width="0.8" stroke-dasharray="2 2"/>
+<polygon points="717.63,128.87 706.85,128.87 706.85,272.68 717.63,272.68" fill="#374151" stroke="#111827" stroke-width="0.8" stroke-dasharray="2 2"/>
+<polygon points="717.63,272.68 760.77,272.68 760.77,261.89 717.63,261.89" fill="#374151" stroke="#111827" stroke-width="0.8" stroke-dasharray="2 2"/>
+<polygon points="796.73,722.08 760.77,722.08 760.77,92.92 796.73,92.92" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.0" stroke-dasharray="2 2"/>
+<polygon points="760.77,128.87 706.85,128.87 706.85,92.92 760.77,92.92" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.0" stroke-dasharray="2 2"/>
+<polygon points="760.77,722.08 796.73,722.08 796.73,686.13 760.77,686.13" fill="rgba(220,38,38,0.35)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polygon points="760.77,128.87 796.73,128.87 796.73,92.92 760.77,92.92" fill="rgba(220,38,38,0.35)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polygon points="706.85,128.87 760.77,128.87 760.77,92.92 706.85,92.92" fill="rgba(220,38,38,0.35)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polygon points="760.77,146.85 796.73,146.85 796.73,92.92 760.77,92.92" fill="rgba(220,38,38,0.35)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<polygon points="724.82,128.87 760.77,128.87 760.77,92.92 724.82,92.92" fill="rgba(220,38,38,0.35)" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="739.19" y1="150.44" x2="505.59" y2="150.44" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="446.27" y1="209.76" x2="505.59" y2="150.44" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="739.19" y1="150.44" x2="739.19" y2="299.61" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="697.93" y1="345.36" x2="739.19" y2="345.40" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="739.19" y1="345.40" x2="739.19" y2="618.72" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="697.86" y1="299.61" x2="739.19" y2="299.61" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="739.19" y1="299.61" x2="739.19" y2="345.40" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+<line x1="697.86" y1="299.61" x2="706.85" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="618.72" x2="739.19" y2="502.68" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="697.93" y1="345.36" x2="706.85" y2="345.36" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="446.27" y1="209.76" x2="464.17" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="150.44" x2="739.19" y2="186.41" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="697.86" y1="209.76" x2="706.85" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="697.86" y1="209.76" x2="679.88" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="706.85" y1="345.36" x2="717.63" y2="345.36" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="706.85" y1="299.61" x2="717.63" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="706.85" y1="209.76" x2="717.63" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="717.63" y1="345.36" x2="724.82" y2="345.36" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="717.63" y1="299.61" x2="723.05" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="717.63" y1="209.76" x2="724.82" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="724.82" y1="345.36" x2="739.19" y2="345.36" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="724.82" y1="299.61" x2="733.84" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="724.82" y1="299.61" x2="723.05" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="724.82" y1="209.76" x2="733.81" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="345.36" x2="739.19" y2="340.94" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="345.36" x2="739.19" y2="366.17" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="299.61" x2="739.19" y2="294.27" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="299.61" x2="733.84" y2="299.61" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="299.61" x2="739.19" y2="305.02" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="272.68" x2="739.19" y2="261.89" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="272.68" x2="739.19" y2="283.48" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="261.89" x2="739.19" y2="258.29" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="209.76" x2="739.19" y2="204.39" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="209.76" x2="733.81" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="209.76" x2="739.19" y2="240.34" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="679.88" y1="209.76" x2="665.50" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="643.93" y1="209.76" x2="654.71" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="643.93" y1="209.76" x2="636.74" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="636.74" y1="209.76" x2="625.95" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="625.95" y1="209.76" x2="607.98" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="607.98" y1="209.76" x2="590.00" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="590.00" y1="209.76" x2="562.33" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="464.17" y1="209.76" x2="482.14" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="482.14" y1="209.76" x2="500.12" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="500.12" y1="209.76" x2="562.33" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="654.71" y1="209.76" x2="665.50" y2="209.76" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="384.15" x2="739.19" y2="366.17" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="384.15" x2="739.19" y2="386.62" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="294.27" x2="739.19" y2="283.48" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="258.29" x2="739.19" y2="251.12" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="251.12" x2="739.19" y2="240.34" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="204.39" x2="739.19" y2="186.41" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="502.68" x2="739.19" y2="484.78" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="484.78" x2="739.19" y2="466.80" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="466.80" x2="739.19" y2="448.83" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="448.83" x2="739.19" y2="386.62" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>
+<line x1="739.19" y1="340.94" x2="739.19" y2="305.02" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+<circle cx="697.86" cy="299.61" r="8.45" fill="rgba(255,255,255,0.6)" stroke="#0891b2" stroke-width="2"/>
+<text x="708.31" y="289.16" font-size="10" fill="#1f2937">D0:地漏</text>
+<circle cx="739.19" cy="618.72" r="4.00" fill="rgba(255,255,255,0.6)" stroke="#1d4ed8" stroke-width="2"/>
+<text x="745.19" y="612.72" font-size="10" fill="#1f2937">D1:台盆</text>
+<circle cx="697.93" cy="345.36" r="4.00" fill="rgba(255,255,255,0.6)" stroke="#1d4ed8" stroke-width="2"/>
+<text x="703.93" y="339.36" font-size="10" fill="#1f2937">D2:大便器</text>
+<circle cx="446.27" cy="209.76" r="4.00" fill="rgba(255,255,255,0.6)" stroke="#1d4ed8" stroke-width="2"/>
+<text x="452.27" y="203.76" font-size="10" fill="#1f2937">D3:浴缸</text>
+<circle cx="739.19" cy="150.44" r="5.00" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2.4"/>
+<text x="747.19" y="160.44" font-size="10" fill="#4c1d95">立管</text>
+<g transform="translate(970,36)">
+<rect x="0" y="0" width="196" height="168" fill="rgba(255,255,255,0.92)" stroke="#d1d5db" rx="4"/>
+<rect x="10" y="4" width="18" height="12" fill="#374151" stroke="#333" stroke-width="0.6"/>
+<text x="42" y="15" font-size="11" fill="#111827">普通墙（可穿·按次）</text>
+<rect x="10" y="22" width="18" height="12" fill="#a78bfa" stroke="#333" stroke-width="0.6"/>
+<text x="42" y="33" font-size="11" fill="#111827">剪力墙（可穿·按次）</text>
+<rect x="10" y="40" width="18" height="12" fill="#dc2626" stroke="#333" stroke-width="0.6"/>
+<text x="42" y="51" font-size="11" fill="#111827">剪力墙禁穿区 200mm</text>
+<rect x="10" y="58" width="18" height="12" fill="#16a34a" stroke="#333" stroke-width="0.6"/>
+<text x="42" y="69" font-size="11" fill="#111827">洁具</text>
+<line x1="10" y1="83" x2="34" y2="83" stroke="#2563eb" stroke-width="3" />
+<text x="42" y="87" font-size="11" fill="#111827">参考管线（图纸）</text>
+<line x1="10" y1="101" x2="34" y2="101" stroke="#dc2626" stroke-width="3" />
+<text x="42" y="105" font-size="11" fill="#111827">算法管线（按管径线宽）</text>
+<rect x="10" y="112" width="18" height="12" fill="#b91c1c" stroke="#333" stroke-width="0.6"/>
+<text x="42" y="123" font-size="11" fill="#111827">通气立管（禁穿）</text>
+</g>
+<text x="20" y="834.00" font-size="12" fill="#1d4ed8">参考：J=10.62 长=4.83m 转45°=1 转90°=2 穿墙=2 穿剪=0 贴边=0.15 违规:1</text>
+<text x="20" y="851.00" font-size="12" fill="#b91c1c">算法：J=12.41 长=4.69m 转45°=0 转90°=3 穿墙=2 穿剪=0 贴边=1.64 可行</text>
+</svg>
