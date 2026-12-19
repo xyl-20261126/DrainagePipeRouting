@@ -1,6 +1,6 @@
-# 卫生间排水管路自动布线系统（DrainageDesignV2）
+# 卫生间排水管路自动布线算法（DrainagePipeRouting）
 
-> 把给排水设计规则形式化为带硬约束的 **带方向 Steiner 树** 优化问题：读取带图层标注的 CAD 卫生间平面（DWG / DXF），自动为全部排水点规划到立管的排水管网，输出走向、管径、穿墙位置，并与图纸中的人工参考管线逐项对账。
+> 把给排水设计规则形式化为带硬约束的 **带方向 Steiner 树** 优化问题：已知卫生间平面信息（此项目主要为寻路算法，dwg图纸数据读取默认外部已实现），自动为全部排水点规划到立管的排水管网，输出走向、管径、穿墙位置，并与图纸中的人工参考管线逐项对账。
 
 **技术栈**：C# / .NET 10 / WPF / DXF 解析 / 图算法（Hanan 候选图 + 带方向状态的 Dreyfus–Wagner 子集 DP）/ xUnit
 
@@ -8,29 +8,37 @@
 
 ## 为什么做这个项目
 
-做了 8 年建筑给排水设计，卫生间的排水管走向其实有一套很成熟的"行规"：只能走 45° 倍数、要贴墙但不能贴死、尽量不要穿墙尤其是剪力墙、主横管少转弯、管件之间要留安装长度……这些规则在设计师脑子里是直觉，在图纸上是手画的参考线。
+将规范和行业习惯中的卫生间的排水管路设计，交给算法去求解。
 
-本项目尝试回答一个问题：**这些"行规"能不能变成一套显式的代价函数和硬约束，交给算法去求解？** 输入一张标注好的卫生间平面图，算法需要像设计师一样，在满足全部约束的前提下给出综合代价最低的管网方案，并与设计师手工画的参考管线做量化对比。
+备注：多点寻路（Steiner）是经典算法问题，网上很多实现算法，效果和耗时均较差。故借鉴游戏寻路算法的思路，结合建筑给排水设计规则，构建了一个带方向状态的 Steiner 树求解器，并在真实 CAD 图纸上做了 13 套测试。
 
 ## 核心亮点
 
-- **领域知识建模**：把 45°/90° 走向、穿墙按次计价、剪力墙 200mm 禁穿区、平行距墙 ≥100mm、出墙 50mm 后才可转弯、安装长度×2、排水点处禁止转弯等十余条设计规则，分别建模为**硬约束**或**代价项**。
-- **算法**：基于关键点构造八方向（0°/45°/90°/135°）Hanan 候选图，并在穿墙出墙 50mm 偏移锚点处补充斜接射线；在候选图上用**带方向状态的 Dreyfus–Wagner 子集 DP** 精确求解（排水点数 k ≤ 7）；k > 7 时切换为基于 Prim + 方向状态 Dijkstra 的启发式生长。安装长度违规通过"收缩管件节点 → 重解"的束搜索修复。
-- **统一裁判**：独立的 `CostEvaluator` 用同一套规则同时评估人工参考解与算法解，避免"自证正确"。
-- **真实图纸对账**：13 套真实 CAD 图纸（含设计师手画的 `PIPE-污水` 参考管线），13/13 算法解全部可行；参考解可行的 8 张图中 7 张综合代价 J ≤ 参考解，其中图 1、图 3 与参考解 100% 重合。另外 5 张图纸的参考解本身违反了新约束（距墙不足 / 安装长度不足）。
+- **业务知识建模**：把十余条设计规则（且易于扩展更多规则），分别建模为**硬约束**或**代价项**。
+- **算法**：兼容效果和效率，相对网上很多实现算法，更易拓展。
+- **统一裁判**：独立的 `CostEvaluator` 用同一套规则同时评估人工参考解与算法解，避免"自证正确"，后续模板图纸增多后，也可更好优化算法。
+- **真实图纸对账**：13 套真实 CAD 图纸（含设计师手画的参考管线），13/13 算法解全部可行；参考解可行的 8 张图中 7 张综合代价 J ≤ 参考解。
 - **可解释的可视化**：WPF 逐步调试界面可以回放"场景 → 候选图 → DP 每个子集 → 修复迭代 → 最终解"的全过程，支持画布叠加候选图、DP 代价场热力图、参考 vs 算法管线对比，并可实时调参重解。
+
+## 已知限制
+
+1. 多立管时，立管和洁具匹配，未融合在此算法中。但是此算法耗时已压缩至较为可接受的范围，后续可以考虑多立管的扩展（初步思路为聚类分组+业务剪枝+多方案比对，若分组可能较多，则在聚类层做粗略的方案对比）。
+2. 梁、层高优化目标、同层排水等未加入算法，现有算法已预留接口，后续可扩展。
+3. 算法不仅是排水可行，其他多点路由问题也可借鉴此算法思路。
+4. 多目标，此处使用的是线性加权的方式，后续可考虑其他多目标优化算法（例：NSGA-II，或者深化线性加权，在不同客户使用过程中，逐步调整客户喜好权重，但前提是读图入口完善，且做了户型相似度对比的库）。
+5. 候选图本身限制，此方案采用基础八方向候选图，实际中可根据业务需求，增加额外关键点和边。
 
 ## 效果展示
 
 蓝 = 图纸参考管线，红 = 算法管线（线宽按管径 DN50 < DN75 < DN100）。
 
-![图1：与参考完全重合](WPF/DrainageDesignV2/artifacts/svg/1.svg)
+![图1：与参考完全重合](artifacts/svg/1.svg)
 
-![图4：大便器支管直顺、沿墙敷设，J 比参考低 3.54](WPF/DrainageDesignV2/artifacts/svg/4.svg)
+![图4：大便器支管直顺、沿墙敷设，J 比参考低 3.54](artifacts/svg/4.svg)
 
-![图13：15 个排水点，启发式生长，求解 0.11s](WPF/DrainageDesignV2/artifacts/svg/13.svg)
+![图13：15 个排水点，启发式生长，求解 0.11s](artifacts/svg/13.svg)
 
-完整的 13 张图汇总表与叠加图见 [`artifacts/report.html`](WPF/DrainageDesignV2/artifacts/report.html)（克隆仓库后用浏览器打开，或运行下方 CLI 命令重新生成）。
+完整的 13 张图汇总表与叠加图见 [`artifacts/report.html`](artifacts/report.html)（克隆仓库后用浏览器打开，或运行下方 CLI 命令重新生成）。
 
 ## 快速开始
 
@@ -41,24 +49,22 @@
 
 ```bash
 # 在仓库根目录
-cd WPF/DrainageDesignV2
-
 # 1. 运行单元测试（27 个，xUnit）
 dotnet test
 
-# 2. 批量解析 + 求解 + 对账 + 生成可视化报告（13 张图约 2–3 秒）
-dotnet run --project src/DrainageDesign.Cli -c Release -- --input "..\真实排水路由参考" --out artifacts
+# 2. 批量解析 + 求解 + 对账 + 生成可视化报告（已有 DXF 缓存约 2–3 秒；首次需 DWG→DXF 转换约 5 秒）
+dotnet run --project src/DrainagePipeRouting.Cli -c Release -- --input drawings --out artifacts
 
 # 3. 浏览器查看对账报告
 start artifacts\report.html
 
-# 4. 启动 WPF 逐步调试界面（自动扫描 ../真实排水路由参考）
-dotnet run --project src/DrainageDesign.Wpf -c Release
+# 4. 启动 WPF 逐步调试界面（自动扫描 drawings）
+dotnet run --project src/DrainagePipeRouting.Wpf -c Release
 ```
 
 CLI 参数：
 
-- `--input <目录或文件>`：图纸目录或单个 dwg/dxf，省略时自动向上查找 `真实排水路由参考`
+- `--input <目录或文件>`：图纸目录或单个 dwg/dxf，省略时自动向上查找 `drawings`
 - `--params params.example.json`：覆盖代价参数
 - `--out <目录>`：输出目录，默认 `artifacts`
 - `--no-solve`：只解析并评估参考解
@@ -66,7 +72,7 @@ CLI 参数：
 
 ### WPF 界面能做什么
 
-- **图纸列表**：扫描 `真实排水路由参考` 下的 `.dwg / .dxf / .json`，切换图纸自动解析并求解。
+- **图纸列表**：扫描 `drawings` 下的 `.dwg / .dxf / .json`，切换图纸自动解析并求解。
 - **新增图纸 + 规则校验**：选择本地 DWG/DXF/JSON 后弹出校验窗口，列出所有不符合图层约定的项（缺少 `A-ROOM` / 立管 / 排水点等结构错误，以及废止图层、非矩形墙、参考解违规等警告），确认后加入图纸列表并加载。
 - **逐步调试**：右侧步骤列表或 `←` / `→` / 空格播放：
   1. 场景与参考解（含参考解可行性与违规项）
@@ -200,37 +206,34 @@ DWG ─accoreconsole─► DXF ─白名单解析─► Scenario（房间/墙/�
 ```
 .
 ├─ README.md
-└─ WPF/
-   ├─ 真实排水路由参考/                13 套 DWG 图纸（含 PIPE-污水 参考管线）
-   └─ DrainageDesignV2/
-      ├─ DrainageDesignV2.slnx
-      ├─ params.example.json
-      ├─ src/
-      │  ├─ DrainageDesign.Core/      纯算法库（net10.0，零第三方依赖、零 UI 依赖）
-      │  │  ├─ Dxf/ Parsing/ Validation/ Serialization/   输入解析、校验、JSON 读写
-      │  │  ├─ Model/ Geometry/ Rules/                     场景模型、几何、管径规则
-      │  │  ├─ Cost/                                       CostEvaluator、SegmentAnalyzer、贴边/折返
-      │  │  ├─ Solver/                                     RoutingGraphBuilder、SteinerRoutingSolver、RouterPipeline
-      │  │  ├─ Viz/ Report/                                SVG 叠加图、HTML 报告
-      │  ├─ DrainageDesign.Cli/       批量对账 CLI（net10.0）
-      │  └─ DrainageDesign.Wpf/       WPF 逐步调试界面 + 新增图纸校验（net10.0-windows）
-      ├─ tests/
-      │  └─ DrainageDesign.Tests/     27 个 xUnit 单元测试
-      └─ artifacts/
-         ├─ report.html               批量对账报告
-         └─ svg/                      13 张图的参考 vs 算法叠加图
+├─ DrainagePipeRouting.slnx
+├─ params.example.json
+├─ drawings/                         13 套 DWG 图纸（含 PIPE-污水 参考管线）
+├─ src/
+│  ├─ DrainagePipeRouting.Core/      纯算法库（net10.0，零第三方依赖、零 UI 依赖）
+│  │  ├─ Dxf/ Parsing/ Validation/ Serialization/   输入解析、校验、JSON 读写
+│  │  ├─ Model/ Geometry/ Rules/                     场景模型、几何、管径规则
+│  │  ├─ Cost/                                       CostEvaluator、SegmentAnalyzer、贴边/折返
+│  │  ├─ Solver/                                     RoutingGraphBuilder、SteinerRoutingSolver、RouterPipeline
+│  │  └─ Rendering/ Report/                          SVG 叠加图、HTML 报告
+│  ├─ DrainagePipeRouting.Cli/       批量对账 CLI（net10.0）
+│  └─ DrainagePipeRouting.Wpf/       WPF 逐步调试界面 + 新增图纸校验（net10.0-windows）
+├─ tests/
+│  └─ DrainagePipeRouting.Tests/     27 个 xUnit 单元测试
+└─ artifacts/
+   ├─ report.html                    批量对账报告
+   └─ svg/                           13 张图的参考 vs 算法叠加图
 ```
 
 ## 测试
 
 ```bash
-cd WPF/DrainageDesignV2
 dotnet test
 ```
 
 当前 27 个 xUnit 测试全部通过（约 250ms），覆盖管径规则、方向与转向、穿墙/禁穿区、平行距墙、安装长度（含叶子排水点豁免口径）、排水点禁转、评估器与求解器一致性等。
 
-## 已知限制与后续改进
+## 其他技术限制与后续改进
 
 - 仅支持单立管、单场景；墙 / 剪力墙按轴对齐矩形处理；洁具矩形不视为障碍。
 - 候选图基于关键点八方向 Hanan 交点，并在穿墙出墙 50mm 偏移锚点处补充 45°/135° 斜接射线（≤1200mm）；其它任意偏移量的 45° 斜段仍无法表达。目前通过贴边 / 禁转 / 折返权重使算法路线贴近设计师习惯。
